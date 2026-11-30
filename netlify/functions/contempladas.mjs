@@ -70,6 +70,24 @@ export function extrair(html, seg) {
   return [...cartas.values()].sort((a, b) => b.credito - a.credito);
 }
 
+// Texto usado no botão "Copiar" (sem WhatsApp e sem nome da empresa, para repassar a indicadores)
+function textoCopiar(c, rotuloSeg) {
+  const icone = rotuloSeg === 'Veículo' ? '🚗' : '🏠';
+  return [
+    `${icone} Carta contemplada – ${rotuloSeg}`,
+    c.adm ? `Administradora: ${c.adm}` : '',
+    MOSTRAR_CODIGO ? `Código: ${c.codigo}` : '',
+    `Crédito: ${numParaBrl(c.credito)}`,
+    `Entrada: ${numParaBrl(c.entrada)}`,
+    `Parcelas: ${c.nParc}x ${c.vParc}`,
+    c.saldo ? `Saldo devedor: ${c.saldo}` : '',
+    c.transf ? `Transferência: ${c.transf}` : '',
+    c.venc ? `Próximo vencimento: ${c.venc}` : '',
+    c.obs ? `Obs.: ${c.obs}` : '',
+    /reserv/i.test(c.situacao) ? `Situação: ${c.situacao}` : '',
+  ].filter(Boolean).join('\n');
+}
+
 function linkWhats(c, rotuloSeg) {
   const msg =
     'Olá! Tenho interesse nesta carta contemplada:\n\n' +
@@ -99,7 +117,10 @@ export function pagina(cartas, seg) {
         ${c.venc ? `<dt>Próx. vencimento</dt><dd>${esc(c.venc)}</dd>` : ''}
         ${c.obs ? `<dt>Obs.</dt><dd>${esc(c.obs)}</dd>` : ''}
       </dl>
-      <a class="btn" target="_blank" rel="noopener" href="${esc(linkWhats(c, rotuloSeg))}">Tenho interesse</a>
+      <div class="acoes">
+        <button type="button" class="copiar" data-texto="${esc(textoCopiar(c, rotuloSeg))}">Copiar</button>
+        <a class="btn" target="_blank" rel="noopener" href="${esc(linkWhats(c, rotuloSeg))}">Tenho interesse</a>
+      </div>
     </article>`;
   }).join('');
 
@@ -133,7 +154,13 @@ main{max-width:1180px;margin:-48px auto 40px;padding:0 16px}
 .credito{font-size:1.6rem;font-weight:700;color:var(--azul);margin:2px 0 12px}
 dl{margin:0 0 14px;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.9rem}
 dt{color:var(--suave)}dd{margin:0;text-align:right;font-weight:600}dd.entrada{color:var(--azul2);font-size:1.05rem}
-.btn{margin-top:auto;display:block;text-align:center;background:var(--verde);color:#fff;text-decoration:none;padding:12px;border-radius:10px;font-weight:700}
+.acoes{margin-top:auto;display:flex;gap:8px}
+.btn{flex:1;display:block;text-align:center;background:var(--verde);color:#fff;text-decoration:none;padding:12px;border-radius:10px;font-weight:700}
+.copiar{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 14px;border-radius:10px;border:1.5px solid var(--borda);background:#fff;color:var(--txt);font:inherit;font-weight:700;cursor:pointer}
+.copiar::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15V6a2 2 0 0 1 2-2h9'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15V6a2 2 0 0 1 2-2h9'/%3E%3C/svg%3E") center/contain no-repeat}
+.copiar:hover,.copiar-todas:hover{border-color:var(--ouro)}
+.copiar.ok,.copiar-todas.ok{background:#e5f4ea;border-color:var(--verde);color:var(--verde)}
+.copiar-todas{padding:9px 14px;border-radius:8px;border:1.5px solid var(--borda);background:#fff;color:var(--txt);font:inherit;font-weight:600;font-size:.85rem;cursor:pointer}
 .vazio{text-align:center;padding:40px;color:var(--suave)}
 footer{text-align:center;font-size:.8rem;color:var(--suave);padding:0 16px 32px;max-width:800px;margin:0 auto}
 </style></head><body>
@@ -151,6 +178,7 @@ footer{text-align:center;font-size:.8rem;color:var(--suave);padding:0 16px 32px;
     <label>Crédito mínimo<br><input id="min" inputmode="numeric" placeholder="ex: 100000"></label>
     <label>Entrada máxima<br><input id="maxEnt" inputmode="numeric" placeholder="ex: 50000"></label>
     <span id="cont">${cartas.length} cartas</span>
+    ${cartas.length ? '<button type="button" class="copiar-todas" id="copiarTodas">Copiar cartas da lista</button>' : ''}
   </div>
   <div class="grade">${vazio}${cards}</div>
 </main>
@@ -161,6 +189,16 @@ function filtrar(){const mi=n(min.value),me=n(maxEnt.value);let k=0;
  document.querySelectorAll('.carta').forEach(c=>{const ok=(!mi||+c.dataset.credito>=mi)&&(!me||+c.dataset.entrada<=me);c.style.display=ok?'':'none';k+=ok});
  cont.textContent=k+' cartas';}
 min.oninput=maxEnt.oninput=filtrar;
+function copiarTexto(t){
+ if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t);
+ return new Promise((ok,erro)=>{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy')?ok():erro()}catch(e){erro(e)}a.remove();});
+}
+function avisar(b,txt){const o=b.dataset.rotulo||b.textContent;b.dataset.rotulo=o;b.textContent=txt;b.classList.add('ok');clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=o;b.classList.remove('ok')},1800);}
+document.querySelectorAll('.copiar').forEach(b=>b.onclick=()=>copiarTexto(b.dataset.texto).then(()=>avisar(b,'Copiado!'),()=>avisar(b,'Não copiou')));
+const todas=document.getElementById('copiarTodas');
+if(todas)todas.onclick=()=>{const vis=[...document.querySelectorAll('.carta')].filter(c=>c.style.display!=='none');
+ const t=vis.map(c=>c.querySelector('.copiar').dataset.texto).join(String.fromCharCode(10,10));
+ copiarTexto(t).then(()=>avisar(todas,vis.length+' cartas copiadas!'),()=>avisar(todas,'Não copiou'));};
 </script>
 </body></html>`;
 }
