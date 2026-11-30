@@ -158,9 +158,8 @@ dt{color:var(--suave)}dd{margin:0;text-align:right;font-weight:600}dd.entrada{co
 .btn{flex:1;display:block;text-align:center;background:var(--verde);color:#fff;text-decoration:none;padding:12px;border-radius:10px;font-weight:700}
 .copiar{flex:none;display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 9px;border-radius:8px;border:1px solid var(--borda);background:#fff;color:var(--suave);font:inherit;font-size:.75rem;font-weight:600;cursor:pointer}
 .copiar::before{content:"";width:12px;height:12px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15V6a2 2 0 0 1 2-2h9'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15V6a2 2 0 0 1 2-2h9'/%3E%3C/svg%3E") center/contain no-repeat}
-.copiar:hover,.copiar-todas:hover{border-color:var(--ouro)}
-.copiar.ok,.copiar-todas.ok{background:#e5f4ea;border-color:var(--verde);color:var(--verde)}
-.copiar-todas{padding:9px 14px;border-radius:8px;border:1.5px solid var(--borda);background:#fff;color:var(--txt);font:inherit;font-weight:600;font-size:.85rem;cursor:pointer}
+.copiar:hover{border-color:var(--ouro)}
+.copiar.ok{background:#e5f4ea;border-color:var(--verde);color:var(--verde)}
 .vazio{text-align:center;padding:40px;color:var(--suave)}
 footer{text-align:center;font-size:.8rem;color:var(--suave);padding:0 16px 32px;max-width:800px;margin:0 auto}
 </style></head><body>
@@ -178,7 +177,6 @@ footer{text-align:center;font-size:.8rem;color:var(--suave);padding:0 16px 32px;
     <label>Crédito mínimo<br><input id="min" inputmode="numeric" placeholder="ex: 100000"></label>
     <label>Entrada máxima<br><input id="maxEnt" inputmode="numeric" placeholder="ex: 50000"></label>
     <span id="cont">${cartas.length} cartas</span>
-    ${cartas.length ? '<button type="button" class="copiar-todas" id="copiarTodas">Copiar cartas da lista</button>' : ''}
   </div>
   <div class="grade">${vazio}${cards}</div>
 </main>
@@ -195,10 +193,6 @@ function copiarTexto(t){
 }
 function avisar(b,txt){const o=b.dataset.rotulo||b.textContent;b.dataset.rotulo=o;b.textContent=txt;b.classList.add('ok');clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=o;b.classList.remove('ok')},1800);}
 document.querySelectorAll('.copiar').forEach(b=>b.onclick=()=>copiarTexto(b.dataset.texto).then(()=>avisar(b,'Copiado!'),()=>avisar(b,'Não copiou')));
-const todas=document.getElementById('copiarTodas');
-if(todas)todas.onclick=()=>{const vis=[...document.querySelectorAll('.carta')].filter(c=>c.style.display!=='none');
- const t=vis.map(c=>c.querySelector('.copiar').dataset.texto).join(String.fromCharCode(10,10));
- copiarTexto(t).then(()=>avisar(todas,vis.length+' cartas copiadas!'),()=>avisar(todas,'Não copiou'));};
 </script>
 </body></html>`;
 }
