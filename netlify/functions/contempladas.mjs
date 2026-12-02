@@ -67,7 +67,43 @@ export function extrair(html, seg) {
       obs: campo(b, 'Observações') || '',
     });
   }
-  return [...cartas.values()].map(ajustarVencida).sort((a, b) => b.credito - a.credito);
+  return [...cartas.values()].sort((a, b) => b.credito - a.credito);
+}
+
+// ---------- PARCELAS VENCIDAS ----------
+// O fornecedor às vezes avança a data de vencimento sem atualizar entrada, parcelas e saldo.
+// Por isso o site guarda, para cada carta, a data de vencimento de quando os valores foram vistos
+// pela primeira vez. Enquanto os valores não mudarem, os ajustes são calculados a partir dessa data.
+// Vencimentos reais já conhecidos (quando o fornecedor avançou a data antes do site começar a guardar):
+const VENCIMENTO_CONHECIDO = {
+  'veiculo-589': '13/11/2026',
+};
+
+async function aplicarHistorico(cartas, seg) {
+  let store = null, hist = {};
+  try {
+    const { getStore } = await import('@netlify/blobs');
+    store = getStore({ name: 'cartas-historico', consistency: 'strong' });
+    hist = (await store.get(seg, { type: 'json' })) || {};
+  } catch (e) { store = null; hist = {}; }
+  let mudou = false;
+  const saida = cartas.map((c) => {
+    const assinatura = [c.entrada, c.nParc, c.vParc, c.saldo].join('|');
+    let h = hist[c.codigo];
+    if (!h || h.assinatura !== assinatura) {
+      h = { assinatura, venc: VENCIMENTO_CONHECIDO[seg + '-' + c.codigo] || c.venc };
+      hist[c.codigo] = h;
+      mudou = true;
+    }
+    return ajustarVencida({ ...c, venc: h.venc || c.venc });
+  });
+  for (const cod of Object.keys(hist)) {
+    if (!cartas.some((c) => c.codigo === cod)) { delete hist[cod]; mudou = true; }
+  }
+  if (store && mudou && cartas.length) {
+    try { await store.setJSON(seg, hist); } catch (e) { /* segue sem guardar */ }
+  }
+  return saida;
 }
 
 // Data de hoje no horário de Brasília (AAAA-MM-DD)
@@ -252,7 +288,7 @@ export default async (req) => {
     const r = await fetch(FONTE + seg, {
       headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36' },
     });
-    if (r.ok) cartas = extrair(await r.text(), seg);
+    if (r.ok) cartas = await aplicarHistorico(extrair(await r.text(), seg), seg);
   } catch (e) { /* fornecedor fora do ar */ }
 
   return new Response(pagina(cartas, seg), {
