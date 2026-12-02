@@ -177,7 +177,7 @@ export function pagina(cartas, seg) {
   const cards = cartas.map((c) => {
     const res = /reserv/i.test(c.situacao);
     return `
-    <article class="carta" data-credito="${c.credito}" data-entrada="${c.entrada}">
+    <article class="carta" data-credito="${c.credito}" data-entrada="${c.entrada}" data-adm="${esc(c.adm)}" data-cod="${esc(c.codigo)}" data-parcela="${brlParaNum(c.vParc) || ''}" data-nparc="${esc(c.nParc)}" data-saldo="${brlParaNum(c.saldo) || ''}" data-transf="${brlParaNum(c.transf) ?? ''}">
       <div class="topo"><span>${esc(c.adm)}${MOSTRAR_CODIGO ? ' · Cód. ' + esc(c.codigo) : ''}</span>
         <span class="selo ${res ? 'res' : ''}">${esc(c.situacao)}</span></div>
       <div class="credito">${numParaBrl(c.credito)}</div>
@@ -191,6 +191,7 @@ export function pagina(cartas, seg) {
       </dl>
       <div class="acoes">
         <button type="button" class="copiar" data-texto="${esc(textoCopiar(c, rotuloSeg))}">Copiar</button>
+        <button type="button" class="somar" aria-pressed="false">+ Somar</button>
         <a class="btn" target="_blank" rel="noopener" href="${esc(linkWhats(c, rotuloSeg))}">Tenho interesse</a>
       </div>
     </article>`;
@@ -230,7 +231,24 @@ dt{color:var(--suave)}dd{margin:0;text-align:right;font-weight:600}dd.entrada{co
 .btn{flex:1;display:block;text-align:center;background:var(--verde);color:#fff;text-decoration:none;padding:12px;border-radius:10px;font-weight:700}
 .copiar{flex:none;display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 9px;border-radius:8px;border:1px solid var(--borda);background:#fff;color:var(--suave);font:inherit;font-size:.75rem;font-weight:600;cursor:pointer}
 .copiar::before{content:"";width:12px;height:12px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15V6a2 2 0 0 1 2-2h9'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15V6a2 2 0 0 1 2-2h9'/%3E%3C/svg%3E") center/contain no-repeat}
-.copiar:hover{border-color:var(--ouro)}
+.copiar:hover,.somar:hover{border-color:var(--ouro)}
+.somar{flex:none;padding:6px 9px;border-radius:8px;border:1px solid var(--borda);background:#fff;color:var(--suave);font:inherit;font-size:.75rem;font-weight:600;cursor:pointer}
+.somar[aria-pressed="true"]{background:var(--azul);border-color:var(--azul);color:#F6F3EE}
+.somar:disabled{opacity:.4;cursor:not-allowed}
+.carta.somando{outline:3px solid var(--azul2);outline-offset:-1px}
+.carta.bloq{opacity:.55}
+.soma{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--azul);color:#F6F3EE;box-shadow:0 -8px 24px #0b344540;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+.soma[hidden]{display:none}
+.soma-in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.soma-tit{font-size:.8rem;opacity:.85;width:100%}
+.soma-tit strong{color:var(--ouro);opacity:1}
+.soma dl{margin:0;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.85rem;grid-template-columns:none}
+.soma dl div{display:flex;gap:6px}.soma dt{color:#B9CBD1}.soma dd{color:#fff;text-align:left}
+.soma-acoes{display:flex;gap:8px;margin-left:auto}
+.soma-acoes button,.soma-acoes a{font:inherit;font-size:.85rem;font-weight:700;border-radius:9px;padding:9px 12px;cursor:pointer;text-decoration:none;border:1px solid #ffffff55;background:transparent;color:#F6F3EE}
+.soma-acoes a{background:var(--verde);border-color:var(--verde)}
+.soma-acoes button.ok{background:#e5f4ea;color:var(--verde)}
+body.com-soma{padding-bottom:170px}
 .copiar.ok{background:#e5f4ea;border-color:var(--verde);color:var(--verde)}
 .vazio{text-align:center;padding:40px;color:var(--suave)}
 footer{text-align:center;font-size:.8rem;color:var(--suave);padding:0 16px 32px;max-width:800px;margin:0 auto}
@@ -260,6 +278,17 @@ footer{text-align:center;font-size:.8rem;color:var(--suave);padding:0 16px 32px;
   </div>
   <div class="grade">${vazio}${cards}</div>
 </main>
+<div class="soma" id="soma" hidden>
+  <div class="soma-in">
+    <div class="soma-tit" id="somaTit"></div>
+    <dl id="somaDl"></dl>
+    <div class="soma-acoes">
+      <button type="button" id="somaLimpar">Limpar</button>
+      <button type="button" id="somaCopiar">Copiar soma</button>
+      <a id="somaWhats" target="_blank" rel="noopener" href="#">Tenho interesse</a>
+    </div>
+  </div>
+</div>
 <footer>Valores sujeitos a alteração e à disponibilidade da carta no momento da negociação. A transferência depende de análise e aprovação da administradora.<br><br>Este site usa cookies de análise de navegação (Microsoft Clarity) para entender como os visitantes usam as páginas e melhorar sua experiência.</footer>
 <script>
 const n=v=>parseFloat(String(v).replace(/\\D/g,''))||0;
@@ -276,6 +305,41 @@ function ev(n){try{if(window.clarity)window.clarity('event',n)}catch(e){}}
 document.querySelectorAll('.copiar').forEach(b=>b.onclick=()=>{ev('copiar_carta');copiarTexto(b.dataset.texto).then(()=>avisar(b,'Copiado!'),()=>avisar(b,'Não copiou'))});
 document.querySelectorAll('.carta .btn').forEach(a=>a.addEventListener('click',()=>ev('tenho_interesse_${seg}')));
 min.addEventListener('change',()=>ev('filtro_credito'));maxEnt.addEventListener('change',()=>ev('filtro_entrada'));
+/* ===== Somar cartas (mesma administradora e mesmo segmento) ===== */
+const NL=String.fromCharCode(10);
+const brl=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const SEG='${rotuloSeg}', ICONE='${seg === 'veiculo' ? '🚗' : '🏠'}', WHATS='${MEU_WHATSAPP}';
+let sel=[];
+const soma=document.getElementById('soma'), somaTit=document.getElementById('somaTit'), somaDl=document.getElementById('somaDl');
+const somaCopiar=document.getElementById('somaCopiar'), somaWhats=document.getElementById('somaWhats');
+function dados(){
+ const adm=sel[0].dataset.adm, num=k=>sel.reduce((t,c)=>t+(parseFloat(c.dataset[k])||0),0);
+ const temTransf=sel.every(c=>c.dataset.transf!=='');
+ const prazos=sel.map(c=>c.dataset.nparc+'x '+brl(parseFloat(c.dataset.parcela)||0)).join(' + ');
+ return {adm,cods:sel.map(c=>c.dataset.cod),credito:num('credito'),entrada:num('entrada'),parcela:num('parcela'),prazos,saldo:num('saldo'),transf:temTransf?brl(num('transf')):'Consultar'};
+}
+function textoSoma(d){
+ return [ICONE+' Cartas contempladas somadas – '+SEG+' ('+d.adm+')','Códigos: '+d.cods.join(' + '),'Crédito total: '+brl(d.credito),'Entrada total: '+brl(d.entrada),'Parcelas: '+brl(d.parcela)+' por mês ('+d.prazos+')','Saldo devedor total: '+brl(d.saldo),'Transferência: '+d.transf].join(NL);
+}
+function atualizarSoma(){
+ const adm=sel.length?sel[0].dataset.adm:null;
+ document.querySelectorAll('.carta').forEach(c=>{const on=sel.includes(c),b=c.querySelector('.somar'),bloq=!!adm&&c.dataset.adm!==adm;
+  c.classList.toggle('somando',on);c.classList.toggle('bloq',bloq);b.disabled=bloq;b.setAttribute('aria-pressed',on);b.textContent=on?'✓ Somando':'+ Somar';
+  b.title=bloq?'Só dá para somar cartas da mesma administradora ('+adm+')':'';});
+ soma.hidden=!sel.length;document.body.classList.toggle('com-soma',!!sel.length);
+ if(!sel.length)return;
+ if(sel.length<2){somaTit.innerHTML='<strong>'+adm+'</strong> · escolha mais uma carta da '+adm+' para somar';somaDl.innerHTML='';somaCopiar.hidden=somaWhats.hidden=true;return;}
+ const d=dados();somaCopiar.hidden=somaWhats.hidden=false;
+ somaTit.innerHTML='<strong>'+sel.length+' cartas '+adm+'</strong> · códigos '+d.cods.join(' + ');
+ somaDl.innerHTML=[['Crédito',brl(d.credito)],['Entrada',brl(d.entrada)],['Parcelas',brl(d.parcela)+'/mês'],['Saldo',brl(d.saldo)],['Transf.',d.transf]].map(x=>'<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>').join('');
+ somaWhats.href='https://wa.me/'+WHATS+'?text='+encodeURIComponent('Olá! Tenho interesse em somar estas cartas contempladas:'+NL+NL+textoSoma(d));
+}
+document.querySelectorAll('.somar').forEach(b=>b.onclick=()=>{const c=b.closest('.carta'),i=sel.indexOf(c);
+ if(i>-1)sel.splice(i,1);else{if(sel.length&&sel[0].dataset.adm!==c.dataset.adm)return;sel.push(c);ev('somar_carta');}
+ atualizarSoma();});
+document.getElementById('somaLimpar').onclick=()=>{sel=[];atualizarSoma();};
+somaCopiar.onclick=()=>{ev('copiar_soma');copiarTexto(textoSoma(dados())).then(()=>avisar(somaCopiar,'Copiado!'),()=>avisar(somaCopiar,'Não copiou'));};
+somaWhats.addEventListener('click',()=>ev('interesse_soma'));
 </script>
 </body></html>`;
 }
