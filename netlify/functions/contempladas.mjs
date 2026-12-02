@@ -67,7 +67,43 @@ export function extrair(html, seg) {
       obs: campo(b, 'Observações') || '',
     });
   }
-  return [...cartas.values()].sort((a, b) => b.credito - a.credito);
+  return [...cartas.values()].map(ajustarVencida).sort((a, b) => b.credito - a.credito);
+}
+
+// Data de hoje no horário de Brasília (AAAA-MM-DD)
+function hojeBrasil() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+}
+
+// Parcela vencida: passa o vencimento para o próximo mês, soma a parcela na entrada,
+// tira a parcela do saldo devedor e diminui 1 parcela. Repete se houver mais de uma vencida.
+function ajustarVencida(c) {
+  const m = String(c.venc).match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  const parcela = brlParaNum(c.vParc);
+  const saldo = brlParaNum(c.saldo);
+  let n = parseInt(c.nParc, 10);
+  if (!m || !parcela || !n) return c;
+  const dia = +m[1];
+  let mes = +m[2], ano = +m[3];
+  const hoje = hojeBrasil();
+  const iso = () => {
+    const ultimo = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
+    const d = Math.min(dia, ultimo);
+    return { txt: String(d).padStart(2, '0') + '/' + String(mes).padStart(2, '0') + '/' + ano,
+             cmp: ano + '-' + String(mes).padStart(2, '0') + '-' + String(d).padStart(2, '0') };
+  };
+  let atual = iso();
+  let entrada = c.entrada, sd = saldo, mudou = false;
+  while (atual.cmp < hoje && n > 1) {
+    entrada += parcela;
+    if (sd != null) sd -= parcela;
+    n -= 1;
+    mes += 1; if (mes > 12) { mes = 1; ano += 1; }
+    atual = iso();
+    mudou = true;
+  }
+  if (!mudou) return c;
+  return { ...c, entrada, nParc: String(n), saldo: sd != null ? numParaBrl(sd) : c.saldo, venc: atual.txt };
 }
 
 // Texto usado no botão "Copiar" (sem WhatsApp e sem nome da empresa, para repassar a indicadores)
