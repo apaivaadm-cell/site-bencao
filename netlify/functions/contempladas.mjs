@@ -162,7 +162,15 @@ dt{color:var(--suave)}dd{margin:0;text-align:right;font-weight:600}dd.entrada{co
 .copiar.ok{background:#e5f4ea;border-color:var(--verde);color:var(--verde)}
 .vazio{text-align:center;padding:40px;color:var(--suave)}
 footer{text-align:center;font-size:.8rem;color:var(--suave);padding:0 16px 32px;max-width:800px;margin:0 auto}
-</style></head><body>
+</style>
+<script type="text/javascript">
+(function(c,l,a,r,i,t,y){
+  c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+  t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+  y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+})(window, document, "clarity", "script", "zms9q7v9t3");
+</script>
+</head><body>
 <header>
   <a class="voltar" href="/">← Voltar ao início</a>
   <h1>Cartas Contempladas</h1>
@@ -180,7 +188,7 @@ footer{text-align:center;font-size:.8rem;color:var(--suave);padding:0 16px 32px;
   </div>
   <div class="grade">${vazio}${cards}</div>
 </main>
-<footer>Valores sujeitos a alteração e à disponibilidade da carta no momento da negociação. A transferência depende de análise e aprovação da administradora.</footer>
+<footer>Valores sujeitos a alteração e à disponibilidade da carta no momento da negociação. A transferência depende de análise e aprovação da administradora.<br><br>Este site usa cookies de análise de navegação (Microsoft Clarity) para entender como os visitantes usam as páginas e melhorar sua experiência.</footer>
 <script>
 const n=v=>parseFloat(String(v).replace(/\\D/g,''))||0;
 function filtrar(){const mi=n(min.value),me=n(maxEnt.value);let k=0;
@@ -192,7 +200,10 @@ function copiarTexto(t){
  return new Promise((ok,erro)=>{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy')?ok():erro()}catch(e){erro(e)}a.remove();});
 }
 function avisar(b,txt){const o=b.dataset.rotulo||b.textContent;b.dataset.rotulo=o;b.textContent=txt;b.classList.add('ok');clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=o;b.classList.remove('ok')},1800);}
-document.querySelectorAll('.copiar').forEach(b=>b.onclick=()=>copiarTexto(b.dataset.texto).then(()=>avisar(b,'Copiado!'),()=>avisar(b,'Não copiou')));
+function ev(n){try{if(window.clarity)window.clarity('event',n)}catch(e){}}
+document.querySelectorAll('.copiar').forEach(b=>b.onclick=()=>{ev('copiar_carta');copiarTexto(b.dataset.texto).then(()=>avisar(b,'Copiado!'),()=>avisar(b,'Não copiou'))});
+document.querySelectorAll('.carta .btn').forEach(a=>a.addEventListener('click',()=>ev('tenho_interesse_${seg}')));
+min.addEventListener('change',()=>ev('filtro_credito'));maxEnt.addEventListener('change',()=>ev('filtro_entrada'));
 </script>
 </body></html>`;
 }
