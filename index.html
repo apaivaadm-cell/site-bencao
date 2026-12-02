@@ -175,11 +175,19 @@ footer .sig-logo{flex:none;width:44px;height:44px;border-radius:50%;background:v
 footer .sig-logo img{width:30px;height:30px;object-fit:contain}
 footer .sig strong{display:block;color:var(--text);font-size:.92rem}
 footer p{margin:.2rem 0}
+footer .aviso{margin-top:14px;font-size:.72rem;opacity:.8}
 footer .addr{color:var(--text);font-weight:600;text-decoration:underline;text-decoration-color:var(--dourado);text-underline-offset:3px}
 
 @media (prefers-reduced-motion: no-preference){
 }
 </style>
+<script type="text/javascript">
+(function(c,l,a,r,i,t,y){
+  c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+  t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+  y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+})(window, document, "clarity", "script", "zms9q7v9t3");
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -223,7 +231,7 @@ footer .addr{color:var(--text);font-weight:600;text-decoration:underline;text-de
       </div>
     </section>
 
-    <section class="plan painel" id="painel-plano" role="tabpanel" aria-labelledby="aba-plano" hidden>
+    <section class="plan painel" id="painel-plano" role="tabpanel" aria-labelledby="aba-plano" data-clarity-mask="True" hidden>
       <h2 id="plan-title">Vamos planejar sua próxima conquista?</h2>
       <p class="lead">Conte quanto você pode investir por mês e quanto tem disponível de entrada. A conversa continua no WhatsApp, onde entendemos seu objetivo e apresentamos possibilidades compatíveis com a sua realidade.</p>
       <form id="planForm" novalidate>
@@ -329,6 +337,7 @@ footer .addr{color:var(--text);font-weight:600;text-decoration:underline;text-de
     </div>
     <p>Atendimento online em todo o Brasil</p>
     <p>Atendimento presencial no escritório:<br><a class="addr" href="https://www.google.com/maps/search/?api=1&query=Rua%20Melo%20Franco%2C%20121%2C%20Centro%2C%20Mossor%C3%B3%2C%20RN" target="_blank" rel="noopener">Rua Melo Franco, 121, Centro, Mossoró, RN</a></p>
+    <p class="aviso">Este site usa cookies de análise de navegação (Microsoft Clarity) para entender como os visitantes usam as páginas e melhorar sua experiência. As respostas do formulário não são registradas.</p>
   </footer>
 </div>
 <script>
@@ -476,6 +485,39 @@ var REELS_EM_ALTA = {
     });
   });
   if(location.hash === "#planejamento") abrir("aba-plano", false);
+})();
+</script>
+<script>
+/* ===== Eventos de análise (Microsoft Clarity) ===== */
+(function(){
+  function ev(nome){ try{ if(window.clarity) window.clarity("event", nome); }catch(e){} }
+  document.addEventListener("click", function(e){
+    var el = e.target.closest("a,button");
+    if(!el) return;
+    if(el.id === "aba-plano") return ev("aba_planejamento");
+    if(el.id === "aba-cartas") return ev("aba_cartas");
+    if(el.id === "linkWhats") return ev("whatsapp_formulario");
+    if(el.dataset.perfil) return ev("videos_" + el.dataset.perfil);
+    var href = el.getAttribute("href") || "";
+    if(el.closest(".dest-card")){
+      if(href.indexOf("imovel") > -1) return ev("cartas_imoveis");
+      if(href.indexOf("veiculo") > -1) return ev("cartas_veiculos");
+      return ev("ver_cartas");
+    }
+    if(el.closest(".links")){
+      if(href.indexOf("/contempladas") === 0) return ev("lista_cartas_contempladas");
+      if(href.indexOf("bencaoconsorcio") > -1) return ev("instagram_bencao");
+      if(href.indexOf("instagram.com") > -1) return ev("instagram_antonio");
+      var msg = el.getAttribute("data-msg") || "";
+      if(/imóveis/.test(msg)) return ev("whatsapp_imoveis");
+      if(/veículos/.test(msg)) return ev("whatsapp_veiculos");
+      if(/serviços/.test(msg)) return ev("whatsapp_servicos");
+      if(msg) return ev("whatsapp_geral");
+    }
+    if(el.id === "verPerfil") return ev("ver_perfil_instagram");
+  });
+  var form = document.getElementById("planForm");
+  if(form) form.addEventListener("submit", function(){ setTimeout(function(){ if(form.hidden) ev("formulario_planejamento_enviado"); }, 0); });
 })();
 </script>
 </body>
