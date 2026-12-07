@@ -83,6 +83,7 @@ h2 small{font-weight:500;color:var(--mute);font-size:14px;margin-left:8px}
 {
 const A='https://claude.ai/artifact/';
 const decks=[
+ {g:'C',t:'Danielle Brito',d:'Alavancagem com ágio · carta de automóvel ou de imóvel · só lance embutido',k:'Alavancagem',dt:'2026-12-07',u:'BU1QwtNMyU9ZAXAkVHyro4'},
  {g:'C',t:'Kalyano',d:'Imóvel · lance fixo com embutido · Embracon e Canopus',k:'Imóvel',dt:'2026-12-07',u:'PDcmC9rNVxsqn9bhwkTxeT'},
  {g:'C',t:'Moto MT 2021',d:'Carta de R$ 40 mil · Canopus',k:'Moto',dt:'2026-12-02',u:'Y9F3aXt6PMHNZQ9PGGV8Rt'},
  {g:'C',t:'Alavancagem R$ 600 mil',d:'Simulação de alavancagem patrimonial',k:'Alavancagem',dt:'2026-11-27',u:'N3j4ApZ1KKzd4wjc3NcVxQ'},
