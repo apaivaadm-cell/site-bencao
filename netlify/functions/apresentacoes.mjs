@@ -84,7 +84,7 @@ h2 small{font-weight:500;color:var(--mute);font-size:14px;margin-left:8px}
 const A='https://claude.ai/artifact/';
 const decks=[
  {g:'C',t:'Danielle Brito',d:'Alavancagem com ágio · carta de automóvel ou de imóvel · só lance embutido',k:'Alavancagem',dt:'2026-12-07',u:'BU1QwtNMyU9ZAXAkVHyro4'},
- {g:'C',t:'Kalyano',d:'Imóvel · lance fixo com embutido · Embracon e Canopus',k:'Imóvel',dt:'2026-12-07',u:'PDcmC9rNVxsqn9bhwkTxeT'},
+ {g:'C',t:'Kalyano',d:'Veículo pesado · lance fixo com embutido · Embracon e Canopus',k:'Pesados',dt:'2026-12-08',u:'PDcmC9rNVxsqn9bhwkTxeT'},
  {g:'C',t:'Moto MT 2021',d:'Carta de R$ 40 mil · Canopus',k:'Moto',dt:'2026-12-02',u:'Y9F3aXt6PMHNZQ9PGGV8Rt'},
  {g:'C',t:'Alavancagem R$ 600 mil',d:'Simulação de alavancagem patrimonial',k:'Alavancagem',dt:'2026-11-27',u:'N3j4ApZ1KKzd4wjc3NcVxQ'},
  {g:'C',t:'Kariny',d:'Troca planejada · carta de R$ 110 mil',k:'Veículo',dt:'2026-11-25',u:'HFiFfhcxYXMAQiaB1rbhGf'},
@@ -94,7 +94,7 @@ const decks=[
  {g:'M',t:'Casa Própria',d:'Modelo para quem mora de aluguel',k:'Imóvel',dt:'2026-11-21',u:'9uSMy2a3LBD55T6TBL1nd2'},
  {g:'M',t:'Troca Planejada',d:'Modelo para quem quer trocar de carro',k:'Veículo',dt:'2026-11-21',u:'2oUUoXyacuPB2bfLhvhY8H'}
 ];
-const kinds=['Todas','Imóvel','Veículo','Moto','Alavancagem'];
+const kinds=['Todas','Imóvel','Veículo','Pesados','Moto','Alavancagem'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=s=>{const[y,m,d]=s.split('-');return d+'/'+m+'/'+y};
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
