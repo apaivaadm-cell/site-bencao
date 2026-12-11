@@ -1,9 +1,6 @@
 // Bênção Consórcio — Central de apresentações (Netlify Function)
 // Endereço no site: /apresentacoes
-// Protegida por senha (autenticação do navegador). A senha NÃO fica no código:
-// cadastre no Netlify em Site configuration > Environment variables:
-//   APRESENTACOES_USUARIO  (ex.: toninho)
-//   APRESENTACOES_SENHA    (uma senha forte)
+// Acesso aberto (sem senha), mas fora dos buscadores (noindex).
 // Para incluir apresentações, edite a lista "decks" dentro da página abaixo.
 
 const PAGINA = `<!DOCTYPE html>
@@ -42,7 +39,7 @@ h1{font-size:clamp(30px,4vw,46px);line-height:1.05;margin:0;font-weight:800;text
 .count span{font-size:13px;color:#8FA3AC}
 </style>
 <header><div class="band">
-<div><p class="brand">Bênção Consórcio · área do consultor</p><h1>Apresentações comerciais</h1><p class="sub">Escolha a apresentação para abrir. Área restrita, protegida por senha.</p></div>
+<div><p class="brand">Bênção Consórcio · área do consultor</p><h1>Apresentações comerciais</h1><p class="sub">Escolha a apresentação para abrir.</p></div>
 <div class="count"><div><b id="nC">0</b><span>de clientes</span></div><div><b id="nM">0</b><span>modelos</span></div></div>
 </div></header>
 
@@ -123,31 +120,8 @@ render();
 </html>
 `;
 
-function igual(a, b) {
-  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
-  let d = x.length ^ y.length;
-  for (let i = 0; i < Math.max(x.length, y.length); i++) d |= (x[i] || 0) ^ (y[i] || 0);
-  return d === 0;
-}
-
-export default async (req) => {
-  const env = (k) => (globalThis.Netlify?.env?.get(k)) ?? process.env[k];
-  const usuario = env('APRESENTACOES_USUARIO'), senha = env('APRESENTACOES_SENHA');
+export default async () => {
   const base = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' };
-  if (!usuario || !senha) {
-    return new Response('Área ainda não configurada: cadastre APRESENTACOES_USUARIO e APRESENTACOES_SENHA no Netlify.', { status: 503, headers: { ...base, 'Content-Type': 'text/plain; charset=utf-8' } });
-  }
-  const auth = req.headers.get('authorization') || '';
-  let ok = false;
-  if (auth.startsWith('Basic ')) {
-    try {
-      const [u, ...p] = atob(auth.slice(6)).split(':');
-      ok = igual(u, usuario) && igual(p.join(':'), senha);
-    } catch (e) { ok = false; }
-  }
-  if (!ok) {
-    return new Response('Acesso restrito.', { status: 401, headers: { ...base, 'WWW-Authenticate': 'Basic realm="Apresentacoes Bencao", charset="UTF-8"', 'Content-Type': 'text/plain; charset=utf-8' } });
-  }
   return new Response(PAGINA, { headers: { ...base, 'Content-Type': 'text/html; charset=utf-8' } });
 };
 
