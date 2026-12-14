@@ -80,6 +80,7 @@ h2 small{font-weight:500;color:var(--mute);font-size:14px;margin-left:8px}
 {
 const A='https://claude.ai/artifact/';
 const decks=[
+ {g:'C',t:'Gabriel',d:'Alavancagem com ágio · R$ 500 por mês · mora na Bélgica, renda passiva',k:'Alavancagem',dt:'2026-12-14',u:'7TZvshdPBtp9ZJQYFoWUyC'},
  {g:'C',t:'Antonio Wendison',d:'Troca planejada · carta de R$ 80 mil com embutido · Classic vira renda',k:'Veículo',dt:'2026-12-09',u:'3AibJvMXrVsZmMHhW78BK2'},
  {g:'C',t:'Danielle Brito',d:'Alavancagem com ágio · carta de automóvel ou de imóvel · só lance embutido',k:'Alavancagem',dt:'2026-12-07',u:'BU1QwtNMyU9ZAXAkVHyro4'},
  {g:'C',t:'Kalyano',d:'Veículo pesado · lance fixo com embutido · Embracon e Canopus',k:'Pesados',dt:'2026-12-08',u:'PDcmC9rNVxsqn9bhwkTxeT'},
