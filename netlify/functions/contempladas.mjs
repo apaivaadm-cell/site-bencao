@@ -9,6 +9,18 @@ const MOSTRAR_CODIGO = true;
 const CACHE_MINUTOS = 30;
 const FONTE = 'https://contempladas.bielonegocios.com.br/?segmento=';
 
+// Cartas próprias (não vêm do fornecedor): a entrada já é o valor final, sem acréscimo.
+const CARTAS_PROPRIAS = {
+  veiculo: [
+    {
+      codigo: '3046', adm: 'Embracon', credito: 34359.07, entrada: 18900,
+      nParc: '56', vParc: 'R$ 482,95', saldo: 'R$ 27.045,20', transf: 'Consultar',
+      venc: '21/12/2026', situacao: 'Disponível', obs: 'Reajuste anual em maio',
+    },
+  ],
+  imovel: [],
+};
+
 function acrescimo(seg, credito) {
   if (seg === 'veiculo') return credito <= 99000 ? 1000 : 2000;
   return credito <= 400000 ? 2000 : 4000; // imóvel
@@ -352,14 +364,17 @@ export default async (req) => {
     const r = await fetch(FONTE + seg, {
       headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36' },
     });
-    if (r.ok) cartas = await aplicarHistorico(extrair(await r.text(), seg), seg);
+    if (r.ok) cartas = extrair(await r.text(), seg);
   } catch (e) { /* fornecedor fora do ar */ }
+  const doFornecedor = cartas.length;
+  cartas = [...cartas, ...(CARTAS_PROPRIAS[seg] || [])].sort((a, b) => b.credito - a.credito);
+  if (cartas.length) cartas = await aplicarHistorico(cartas, seg);
 
   return new Response(pagina(cartas, seg), {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       // guarda a página no cache da Netlify por 30 min; se o fornecedor cair, usa a última versão por até 1 dia
-      'Netlify-CDN-Cache-Control': cartas.length
+      'Netlify-CDN-Cache-Control': doFornecedor
         ? `public, durable, s-maxage=${CACHE_MINUTOS * 60}, stale-while-revalidate=86400`
         : 'no-store',
       'Netlify-Vary': 'query=segmento',
