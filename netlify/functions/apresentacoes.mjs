@@ -80,6 +80,7 @@ h2 small{font-weight:500;color:var(--mute);font-size:14px;margin-left:8px}
 {
 const A='https://claude.ai/artifact/';
 const decks=[
+ {g:'C',t:'Alan',d:'Troca planejada · carro de R$ 60 mil · carta + carro de R$ 30 mil',k:'Veículo',dt:'2026-12-17',u:'28WCo1mQfieAaXm4JwFuFK'},
  {g:'C',t:'Wberlan',d:'Levantar capital · carta de imóvel de R$ 400 mil · contemplar e vender',k:'Alavancagem',dt:'2026-12-16',u:'UCuSNhHCUx4zbMHAkZ4cMY'},
  {g:'C',t:'Manoel Nogueira',d:'Planejamento de longo prazo · R$ 400 a 500 por mês · automóvel x imóvel',k:'Alavancagem',dt:'2026-12-16',u:'4a2QqujainUz12u3azKbAd'},
  {g:'C',t:'Gabriel',d:'Alavancagem com ágio · R$ 500 por mês · mora na Bélgica, renda passiva',k:'Alavancagem',dt:'2026-12-14',u:'7TZvshdPBtp9ZJQYFoWUyC'},
