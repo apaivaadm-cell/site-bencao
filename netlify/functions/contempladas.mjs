@@ -17,6 +17,18 @@ const CARTAS_PROPRIAS = {
       nParc: '56', vParc: 'R$ 482,95', saldo: 'R$ 27.045,20', transf: 'Consultar',
       venc: '21/12/2026', situacao: 'Disponível', obs: 'Reajuste anual em maio',
     },
+    {
+      // entrada do fornecedor R$ 14.500,00 + R$ 1.000,00 (regra veículo até R$ 99 mil)
+      codigo: '3047', adm: 'Embracon', credito: 44500, entrada: 15500,
+      nParc: '43', vParc: 'R$ 1.069,00', saldo: 'R$ 45.967,00', transf: 'Consultar',
+      venc: '', situacao: 'Disponível', obs: '',
+    },
+    {
+      // entrada do fornecedor R$ 38.000,00 + R$ 1.000,00 (regra veículo até R$ 99 mil)
+      codigo: '3048', adm: 'Embracon', credito: 59200, entrada: 39000,
+      nParc: '45', vParc: 'R$ 815,00', saldo: 'R$ 36.675,00', transf: 'Consultar',
+      venc: '', situacao: 'Disponível', obs: '',
+    },
   ],
   imovel: [],
 };
