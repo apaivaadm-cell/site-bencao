@@ -80,7 +80,7 @@ h2 small{font-weight:500;color:var(--mute);font-size:14px;margin-left:8px}
 {
 const A='https://claude.ai/artifact/';
 const decks=[
- {g:'C',t:'Moisés de Lira',d:'Carta de R$ 50 mil · só embutido · Embracon x Canopus',k:'Veículo',dt:'2026-12-21',u:'26Fb5mYSfD7xZXeYttTBWp'},
+ {g:'C',t:'Moisés Vieira',d:'Carta de R$ 50 mil · só embutido · Embracon x Canopus',k:'Veículo',dt:'2026-12-21',u:'26Fb5mYSfD7xZXeYttTBWp'},
  {g:'C',t:'Eric Medeiros',d:'Construção · BB Consórcios grupo 001465 · carta + reserva rendendo',k:'Imóvel',dt:'2026-12-21',u:'DaqyRJxQi4yvVabESEuqcg'},
  {g:'C',t:'Izamar',d:'Compra planejada · carro de R$ 60 mil · lance fixo de 50% após o treinamento',k:'Veículo',dt:'2026-12-21',u:'CJtx2hR1DoSMVBaUPmJgQ4'},
  {g:'C',t:'Alan',d:'Troca planejada · carro de R$ 60 mil · carta + carro de R$ 30 mil',k:'Veículo',dt:'2026-12-17',u:'28WCo1mQfieAaXm4JwFuFK'},
