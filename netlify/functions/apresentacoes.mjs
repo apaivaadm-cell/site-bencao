@@ -80,6 +80,7 @@ h2 small{font-weight:500;color:var(--mute);font-size:14px;margin-left:8px}
 {
 const A='https://claude.ai/artifact/';
 const decks=[
+ {g:'C',t:'Iponaks',d:'Carta de R$ 150 mil · troca com o Civic · parcela até R$ 1.500 · Embracon x Canopus',k:'Veículo',dt:'2026-12-23',u:'NSpwXzADvMRCtkCi3X8jeZ'},
  {g:'C',t:'Noé',d:'Carta de R$ 80 mil · investir e vender a carta contemplada · Embracon x Canopus',k:'Veículo',dt:'2026-12-22',u:'NMTmZRqo2Egxb2DM2KQy6U'},
  {g:'C',t:'Moisés Vieira',d:'Carta de R$ 50 mil · só embutido · Embracon x Canopus',k:'Veículo',dt:'2026-12-21',u:'26Fb5mYSfD7xZXeYttTBWp'},
  {g:'C',t:'Eric Medeiros',d:'Construção · BB Consórcios grupo 001465 · carta + reserva rendendo',k:'Imóvel',dt:'2026-12-21',u:'DaqyRJxQi4yvVabESEuqcg'},
