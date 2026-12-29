@@ -80,6 +80,7 @@ h2 small{font-weight:500;color:var(--mute);font-size:14px;margin-left:8px}
 {
 const A='https://claude.ai/artifact/';
 const decks=[
+  {g:'C',t:'BB · carta de R$ 49 mil',d:'Adesão Banco do Brasil · lance de 50% · abater no prazo ou na parcela',k:'Veículo',dt:'2026-12-29',u:'6Vs5TUCHxGkXMiFChEULfJ'},
  {g:'C',t:'Thuan',d:'Carta de R$ 62,8 mil · carro · lance livre de até R$ 30 mil · 49 meses',k:'Veículo',dt:'2026-12-29',u:'966QFUyFf5gRzpfk3AAu8e'},
  {g:'C',t:'Rodolfo',d:'Carta de R$ 700 mil · imóvel · parcela em torno de R$ 3.500 · Embracon x Canopus',k:'Imóvel',dt:'2026-12-27',u:'LK9dPkmNgxk72QhcoKFdSK'},
  {g:'C',t:'Iponaks',d:'Carta de R$ 150 mil · troca com o Civic · parcela até R$ 1.500 · Embracon x Canopus',k:'Veículo',dt:'2026-12-23',u:'NSpwXzADvMRCtkCi3X8jeZ'},
